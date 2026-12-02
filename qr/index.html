@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<!-- Pagina de destinație pentru codul QR de pe flyere. Adresa /qr/ NU se mai schimbă după tipar. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#23282d">
+<title>ALEXNATCONS – Contact rapid | Ungheni</title>
+<link rel="icon" type="image/png" href="/assets/favicon-512.png">
+<link rel="apple-touch-icon" href="/assets/favicon-512.png">
+<link rel="preload" as="image" href="/assets/qr/qr-design.webp" type="image/webp" fetchpriority="high">
+
+<!-- „O singură dată”: rulează ÎNAINTE de afișare. Dacă acest telefon/browser a apăsat deja
+     pe „Vizitează site-ul”, pagina nu mai apare: redirecționare imediată la prima pagină.
+     ?reset=1 șterge marcajul (pentru teste). Totul e în try/catch (mod privat, stocare blocată). -->
+<script>
+(function () {
+  var KEY = 'alx_qr_used', SITE = 'https://alexnatcons.md/';
+  try {
+    if (/[?&]reset=1(?:&|$)/.test(location.search)) {
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      try { document.cookie = KEY + '=; max-age=0; path=/qr/'; document.cookie = KEY + '=; max-age=0; path=/'; } catch (e) {}
+    }
+  } catch (e) {}
+  var used = false;
+  try { used = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  if (!used) { try { used = /(?:^|;\s*)alx_qr_used=1(?:;|$)/.test(document.cookie); } catch (e) {} }
+  if (used) {
+    try { document.documentElement.style.visibility = 'hidden'; } catch (e) {}
+    location.replace(SITE);
+  }
+})();
+</script>
+<link rel="stylesheet" href="qr.css">
+</head>
+<body>
+
+<!-- Fundal: aceeași imagine, mărită, cu blur puternic și întunecată (fără benzi goale) -->
+<img class="bg" src="/assets/qr/qr-design.webp" alt="" aria-hidden="true" decoding="async">
+
+<main class="stage">
+  <h1 class="sr-only">ALEXNATCONS – construcții și demolări în Ungheni. Sună, vizitează site-ul sau vezi adresa pe hartă.</h1>
+
+  <div class="frame" id="frame">
+    <picture>
+      <source srcset="/assets/qr/qr-design.webp" type="image/webp">
+      <img class="art" src="/assets/qr/qr-design.jpg" width="941" height="1671" alt="ALEXNATCONS – Construcții și demolări, Ungheni. Om de zăpadă cu cască de constructor lângă două încărcătoare, cu textul „Noi suntem aici!”. Butoane: Sună acum, Vizitează site-ul." decoding="async" fetchpriority="high" draggable="false">
+    </picture>
+
+    <!-- Zone pe care se apasă (transparente), poziționate în % din imagine -->
+    <a class="hs hs-phone" id="hs-phone" href="tel:+37360621387" aria-label="Sună acum la +373 60 621 387"><i class="fx"></i></a>
+    <a class="hs hs-site" href="https://alexnatcons.md/" data-site aria-label="Vizitează site-ul alexnatcons.md"><i class="fx"></i></a>
+    <a class="hs hs-snow" href="https://www.google.com/maps/search/?api=1&amp;query=47.191351%2C27.832085" aria-label="Vezi adresa firmei pe Google Maps"><i class="fx"></i></a>
+    <a class="hs hs-url" href="https://alexnatcons.md/" data-site tabindex="-1" aria-hidden="true"><i class="fx"></i></a>
+
+    <!-- Inel pulsant exact peste pinul Google Maps de pe cască + balonul „Vezi pe hartă” -->
+    <span class="pin-ring" aria-hidden="true"></span>
+    <a class="bubble" href="https://www.google.com/maps/search/?api=1&amp;query=47.191351%2C27.832085" tabindex="-1" aria-hidden="true">📍 Vezi pe hartă</a>
+  </div>
+</main>
+
+<!-- Fereastră de jos pentru butonul de telefon -->
+<div class="sheet-wrap" id="sheet-wrap" hidden>
+  <div class="scrim" data-close></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
+    <div class="grab" aria-hidden="true"></div>
+    <h2 id="sheet-title">Alexnatconstruct</h2>
+    <p class="num">+373 60 621 387</p>
+    <a class="btn btn-call" href="tel:+37360621387">📞 Sună acum</a>
+    <a class="btn btn-save" id="save-link" href="/qr/alexnatconstruct.vcf" download="alexnatconstruct.vcf">👤 Salvează în contacte</a>
+    <button class="btn-close" type="button" data-close>Închide</button>
+  </div>
+</div>
+
+<script src="qr.js" defer></script>
+</body>
+</html>
