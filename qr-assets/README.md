@@ -43,17 +43,20 @@ Dacă se schimbă linkul sau culoarea, editează constantele de la începutul `g
 1. **Sună acum / +373 60 621 387** → fereastră de jos: „📞 Sună acum” (`tel:+37360621387`) și „👤 Salvează în contacte”
    (fișierul `qr/alexnatconstruct.vcf`, contact „Alexnatconstruct”). Un browser nu poate salva singur un contact:
    se deschide aplicația de contacte cu datele completate, iar omul apasă doar „Salvează”. Fără JavaScript, zona rămâne un link simplu `tel:`.
-2. **Vizitează site-ul** (și textul „alexnatcons.md”) → `https://alexnatcons.md/` și, de acum, pagina `/qr/` nu se mai deschide de pe acel telefon (vezi mai jos).
+2. **Vizitează site-ul** (și textul „alexnatcons.md”) → `https://alexnatcons.md/` (link normal; „Înapoi” revine la `/qr/`).
 3. **Omul de zăpadă** (și balonul „📍 Vezi pe hartă”) → Google Maps, în același tab, coordonate `47.191351, 27.832085`.
-   Nu pune marcajul „o singură dată”. Pinul Google Maps de pe cască e intenționat.
+   Pinul Google Maps de pe cască e intenționat.
 
-## „O singură dată” — limita este pe telefon/browser, NU globală
-Toate flyerele au același cod QR, iar un site static nu poate recunoaște o persoană. De aceea:
-- la apăsarea pe „Vizitează site-ul”, telefonul (browserul) memorează `alx_qr_used=1` în `localStorage` și într-un cookie (365 zile, `path=/qr/`);
-- la orice deschidere următoare a `/qr/` **pe același telefon, în același browser**, pagina redirecționează imediat la `https://alexnatcons.md/`, fără să se mai vadă;
-- **în mod privat/incognito, după ștergerea datelor de navigare, într-un alt browser sau pe un alt telefon, pagina se poate deschide din nou**;
-- cine a sunat sau a deschis doar harta (fără să apese „Vizitează site-ul”) poate reveni.
-- Pentru teste: **`https://alexnatcons.md/qr/?reset=1`** șterge marcajul și afișează pagina din nou.
+## Limita de 10 deschideri — pe telefon/browser, NU globală
+Toate flyerele au același cod QR, iar un site static nu poate recunoaște o persoană. De aceea limita se ține pe fiecare telefon:
+- fiecare deschidere a `/qr/` crește un contor `alx_qr_count`, păstrat în `localStorage` și într-un cookie (365 zile, `path=/qr/`); se ia valoarea mai mare dintre cele două;
+- **deschiderile 1–10 arată pagina**; **de la a 11-a**, pagina redirecționează imediat la `https://alexnatcons.md/`, fără să se mai vadă;
+- se numără orice deschidere a paginii, deci și o reîncărcare (reload) sau revenirea cu „Înapoi” după ce pagina a fost scoasă din memorie;
+- butoanele de pe pagină (telefon, site, hartă) **nu** blochează nimic: contează doar numărul de deschideri;
+- **în mod privat/incognito, după ștergerea datelor de navigare, într-un alt browser sau pe un alt telefon, contorul pornește de la zero**;
+- dacă stocarea e blocată, pagina se afișează întotdeauna.
+- Pentru altă limită: schimbă `MAX = 10` în scriptul din `<head>` al `qr/index.html`.
+- Pentru teste: **`https://alexnatcons.md/qr/?reset=1`** șterge contorul și afișează pagina (nu se numără ca scanare).
 
 ## Găzduire (important)
 Site-ul rulează pe **GitHub Pages** (site static). GitHub Pages **nu citește `.htaccess`** și nu permite antete proprii,
@@ -71,6 +74,6 @@ Pagina are `noindex`, nu e în meniu, nu e în `sitemap.xml`, nu încarcă nimic
 4. **Sună acum** → fereastra de jos → „📞 Sună acum” formează numărul +373 60 621 387.
 5. **Salvează în contacte** → se deschide contactul **„Alexnatconstruct”** (verifică numele, telefonul, firma ALEXNATCONS SRL, adresa, site-ul, logo-ul) → „Salvează”.
 6. **Omul de zăpadă** (apasă pe cască, pe corp, pe lopată) → Google Maps (aplicația, dacă e instalată) la adresa firmei.
-7. **Vizitează site-ul** → prima pagină a site-ului; apasă „Înapoi” → NU revine la `/qr/`.
-8. Scanează din nou → duce **direct** la site, fără să se vadă pagina `/qr/`.
-9. Reset pentru teste: deschide `…/qr/?reset=1`. Repetă și în modul privat (marcajul nu se păstrează).
+7. **Vizitează site-ul** → prima pagină a site-ului; „Înapoi” revine la `/qr/`.
+8. Începe de la zero cu `…/qr/?reset=1`, apoi scanează de 10 ori: primele 10 arată pagina, **a 11-a duce direct la site**.
+9. Repetă în modul privat (contorul nu se păstrează între sesiuni private).

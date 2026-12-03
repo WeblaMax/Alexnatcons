@@ -1,8 +1,7 @@
 /* Pagina /qr/ — comportament. Fără librării externe.
-   (Redirecționarea „o singură dată” de la deschidere e în <head>, în index.html.) */
+   (Limita de 10 deschideri și redirecționarea la site sunt în <head>, în index.html.) */
 (function () {
   'use strict';
-  var KEY = 'alx_qr_used', SITE = 'https://alexnatcons.md/';
   var wrap = document.getElementById('sheet-wrap'), sheet = document.getElementById('sheet');
   var phone = document.getElementById('hs-phone'), save = document.getElementById('save-link');
   var lastFocus = null;
@@ -33,21 +32,7 @@
     }
   });
 
-  /* ---- butonul site: marchează „folosit” (localStorage + cookie) și deschide prima pagină ---- */
-  function markUsed() {
-    try { localStorage.setItem(KEY, '1'); } catch (e) {}
-    try {
-      document.cookie = KEY + '=1; max-age=31536000; path=/qr/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
-    } catch (e) {}
-  }
-  Array.prototype.forEach.call(document.querySelectorAll('[data-site]'), function (a) {
-    a.addEventListener('click', function (e) {
-      e.preventDefault();
-      markUsed();
-      location.replace(SITE);                    // replace: „Înapoi” nu se mai întoarce la /qr/
-    });
-  });
-  /* Telefonul și omul de zăpadă NU pun marcajul: cine doar a sunat sau a deschis harta poate reveni. */
+  /* ---- butonul site și „alexnatcons.md”: linkuri normale spre prima pagină (nu blochează pagina /qr/) ---- */
 
   /* ---- „Salvează în contacte”: fișierul vCard cu tipul corect, indiferent de serverul de găzduire ----
      GitHub Pages nu permite .htaccess / antete proprii, așa că pregătim din timp o copie cu

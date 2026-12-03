@@ -11,22 +11,28 @@
 <link rel="apple-touch-icon" href="/assets/favicon-512.png">
 <link rel="preload" as="image" href="/assets/qr/qr-design.webp" type="image/webp" fetchpriority="high">
 
-<!-- „O singură dată”: rulează ÎNAINTE de afișare. Dacă acest telefon/browser a apăsat deja
-     pe „Vizitează site-ul”, pagina nu mai apare: redirecționare imediată la prima pagină.
-     ?reset=1 șterge marcajul (pentru teste). Totul e în try/catch (mod privat, stocare blocată). -->
+<!-- Limită de deschideri: rulează ÎNAINTE de afișare. Fiecare deschidere a /qr/ pe acest telefon/browser
+     crește un contor (localStorage + cookie, se ia valoarea mai mare). Deschiderile 1–10 arată pagina;
+     de la a 11-a, redirecționare imediată la prima pagină. Schimbă MAX pentru altă limită.
+     ?reset=1 șterge contorul (pentru teste) și nu se numără ca scanare. Totul e în try/catch
+     (mod privat, stocare blocată: pagina se afișează normal). -->
 <script>
 (function () {
-  var KEY = 'alx_qr_used', SITE = 'https://alexnatcons.md/';
-  try {
-    if (/[?&]reset=1(?:&|$)/.test(location.search)) {
-      try { localStorage.removeItem(KEY); } catch (e) {}
-      try { document.cookie = KEY + '=; max-age=0; path=/qr/'; document.cookie = KEY + '=; max-age=0; path=/'; } catch (e) {}
-    }
-  } catch (e) {}
-  var used = false;
-  try { used = localStorage.getItem(KEY) === '1'; } catch (e) {}
-  if (!used) { try { used = /(?:^|;\s*)alx_qr_used=1(?:;|$)/.test(document.cookie); } catch (e) {} }
-  if (used) {
+  var KEY = 'alx_qr_count', MAX = 10, SITE = 'https://alexnatcons.md/';
+  var reset = false;
+  try { reset = /[?&]reset=1(?:&|$)/.test(location.search); } catch (e) {}
+  if (reset) {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    try { document.cookie = KEY + '=; max-age=0; path=/qr/'; document.cookie = KEY + '=; max-age=0; path=/'; } catch (e) {}
+    return;
+  }
+  var a = 0, b = 0;
+  try { a = parseInt(localStorage.getItem(KEY), 10) || 0; } catch (e) {}
+  try { var m = document.cookie.match(/(?:^|;\s*)alx_qr_count=(\d+)/); b = m ? parseInt(m[1], 10) || 0 : 0; } catch (e) {}
+  var n = Math.max(a, b) + 1;
+  try { localStorage.setItem(KEY, String(n)); } catch (e) {}
+  try { document.cookie = KEY + '=' + n + '; max-age=31536000; path=/qr/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {}
+  if (n > MAX) {
     try { document.documentElement.style.visibility = 'hidden'; } catch (e) {}
     location.replace(SITE);
   }
@@ -50,9 +56,9 @@
 
     <!-- Zone pe care se apasă (transparente), poziționate în % din imagine -->
     <a class="hs hs-phone" id="hs-phone" href="tel:+37360621387" aria-label="Sună acum la +373 60 621 387"><i class="fx"></i></a>
-    <a class="hs hs-site" href="https://alexnatcons.md/" data-site aria-label="Vizitează site-ul alexnatcons.md"><i class="fx"></i></a>
+    <a class="hs hs-site" href="https://alexnatcons.md/" aria-label="Vizitează site-ul alexnatcons.md"><i class="fx"></i></a>
     <a class="hs hs-snow" href="https://www.google.com/maps/search/?api=1&amp;query=47.191351%2C27.832085" aria-label="Vezi adresa firmei pe Google Maps"><i class="fx"></i></a>
-    <a class="hs hs-url" href="https://alexnatcons.md/" data-site tabindex="-1" aria-hidden="true"><i class="fx"></i></a>
+    <a class="hs hs-url" href="https://alexnatcons.md/" tabindex="-1" aria-hidden="true"><i class="fx"></i></a>
 
     <!-- Inel pulsant exact peste pinul Google Maps de pe cască + balonul „Vezi pe hartă” -->
     <span class="pin-ring" aria-hidden="true"></span>
