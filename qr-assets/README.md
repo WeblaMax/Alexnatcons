@@ -1,0 +1,76 @@
+# Flyer cu cod QR — ALEXNATCONS
+
+Codul QR de pe flyer duce la pagina **https://alexnatcons.md/qr/** (adresa nu se mai schimbă după tipar).
+Pagina afișează imaginea de design, cu trei zone pe care se apasă: **telefon**, **site** și **omul de zăpadă (hartă)**.
+
+## Link codat în QR
+```
+https://alexnatcons.md/qr/?utm_source=flyer&utm_medium=print&utm_campaign=flyer
+```
+Parametrii `utm_*` nu schimbă pagina; servesc doar la numărarea vizitelor din flyer în statistici.
+Codul e **static** (nu depinde de niciun serviciu extern și nu expiră).
+
+## Fișiere
+| Fișier | Pentru ce |
+|---|---|
+| `qr-alexnatcons.svg` | **Tipar** (vectorial). Folosește-l în designul flyerului. |
+| `qr-alexnatcons.png` | 2000×2000 px, pentru previzualizări / Word / Canva |
+| `qr-alexnatcons-print.pdf` | vectorial, pagină 50×50 mm, pentru programe de tipar |
+| `generate_qr.py` | regenerează codurile de mai sus |
+| `prepare_design.py` | pregătește imaginea din `qr-assets/source/qr-design.png` (WebP + JPG) și scrie fișierul `.vcf` |
+| `source/qr-design.png` | imaginea originală de design (9:16) |
+| `tests/` | capturile de ecran și testele automate |
+
+Detalii QR: versiunea 8 (49×49 module), corecție de erori **H**, logo în centru (16% din lățimea codului, pe pătrat alb de 19%),
+module gri carbon foarte închis (`#161a1e`) pe alb, margine albă de 4 module. Verificat cu două decodoare independente (OpenCV și jsQR).
+
+## Mărime pe flyer
+- **Minim 2,5 × 2,5 cm** (fără marginea albă). Marginea albă se adaugă în plus: cel puțin 4 module (~2–3 mm).
+- Pe **A5**: recomandat **3–3,5 cm**.
+- Păstrează contrastul: pe fundal alb sau foarte deschis, fără text sau desene peste cod. Nu-l întinde pe o parte (rămâne pătrat).
+- Codul e destul de „dens” (link lung), de aceea nu coborî sub 2,5 cm.
+
+## Cum se regenerează
+```bash
+pip install qrcode pillow reportlab
+python3 qr-assets/generate_qr.py      # QR: svg + png + pdf
+python3 qr-assets/prepare_design.py   # imaginea paginii /qr/ + qr/alexnatconstruct.vcf
+```
+Dacă se schimbă linkul sau culoarea, editează constantele de la începutul `generate_qr.py` (`URL`, `DARK`).
+**Atenție:** dacă schimbi linkul, flyerele deja tipărite rămân cu cel vechi.
+
+## Ce face fiecare zonă
+1. **Sună acum / +373 60 621 387** → fereastră de jos: „📞 Sună acum” (`tel:+37360621387`) și „👤 Salvează în contacte”
+   (fișierul `qr/alexnatconstruct.vcf`, contact „Alexnatconstruct”). Un browser nu poate salva singur un contact:
+   se deschide aplicația de contacte cu datele completate, iar omul apasă doar „Salvează”. Fără JavaScript, zona rămâne un link simplu `tel:`.
+2. **Vizitează site-ul** (și textul „alexnatcons.md”) → `https://alexnatcons.md/` și, de acum, pagina `/qr/` nu se mai deschide de pe acel telefon (vezi mai jos).
+3. **Omul de zăpadă** (și balonul „📍 Vezi pe hartă”) → Google Maps, în același tab, coordonate `47.191351, 27.832085`.
+   Nu pune marcajul „o singură dată”. Pinul Google Maps de pe cască e intenționat.
+
+## „O singură dată” — limita este pe telefon/browser, NU globală
+Toate flyerele au același cod QR, iar un site static nu poate recunoaște o persoană. De aceea:
+- la apăsarea pe „Vizitează site-ul”, telefonul (browserul) memorează `alx_qr_used=1` în `localStorage` și într-un cookie (365 zile, `path=/qr/`);
+- la orice deschidere următoare a `/qr/` **pe același telefon, în același browser**, pagina redirecționează imediat la `https://alexnatcons.md/`, fără să se mai vadă;
+- **în mod privat/incognito, după ștergerea datelor de navigare, într-un alt browser sau pe un alt telefon, pagina se poate deschide din nou**;
+- cine a sunat sau a deschis doar harta (fără să apese „Vizitează site-ul”) poate reveni.
+- Pentru teste: **`https://alexnatcons.md/qr/?reset=1`** șterge marcajul și afișează pagina din nou.
+
+## Găzduire (important)
+Site-ul rulează pe **GitHub Pages** (site static). GitHub Pages **nu citește `.htaccess`** și nu permite antete proprii,
+deci tipul `text/vcard; charset=utf-8` nu poate fi setat din server. Soluția din cod: pagina pregătește din timp o copie a fișierului
+`.vcf` cu tipul corect (Blob) și descărcarea „Salvează în contacte” o folosește. Linkul direct `/qr/alexnatconstruct.vcf` rămâne ca rezervă.
+Tipul trimis de GitHub Pages pentru `.vcf` se verifică după publicare: `curl -sI https://alexnatcons.md/qr/alexnatconstruct.vcf | grep -i content-type`.
+
+## Pagina /qr/ în site
+`qr/index.html`, `qr/qr.css`, `qr/qr.js`, `qr/alexnatconstruct.vcf`; imaginile în `assets/qr/`.
+Pagina are `noindex`, nu e în meniu, nu e în `sitemap.xml`, nu încarcă nimic extern.
+
+## Teste manuale pe telefon (după publicare)
+1. **iPhone, camera nativă**: scanează → apare bannerul cu linkul → se deschide pagina, imaginea întreagă, fără benzi goale.
+2. **Android, camera**: la fel. 3. **Google Lens** (Android/iPhone): la fel.
+4. **Sună acum** → fereastra de jos → „📞 Sună acum” formează numărul +373 60 621 387.
+5. **Salvează în contacte** → se deschide contactul **„Alexnatconstruct”** (verifică numele, telefonul, firma ALEXNATCONS SRL, adresa, site-ul, logo-ul) → „Salvează”.
+6. **Omul de zăpadă** (apasă pe cască, pe corp, pe lopată) → Google Maps (aplicația, dacă e instalată) la adresa firmei.
+7. **Vizitează site-ul** → prima pagină a site-ului; apasă „Înapoi” → NU revine la `/qr/`.
+8. Scanează din nou → duce **direct** la site, fără să se vadă pagina `/qr/`.
+9. Reset pentru teste: deschide `…/qr/?reset=1`. Repetă și în modul privat (marcajul nu se păstrează).
