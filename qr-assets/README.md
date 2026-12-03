@@ -49,9 +49,10 @@ Dacă se schimbă linkul sau culoarea, editează constantele de la începutul `g
 
 ## Limita de 10 deschideri — pe telefon/browser, NU globală
 Toate flyerele au același cod QR, iar un site static nu poate recunoaște o persoană. De aceea limita se ține pe fiecare telefon:
-- fiecare deschidere a `/qr/` crește un contor `alx_qr_count`, păstrat în `localStorage` și într-un cookie (365 zile, `path=/qr/`); se ia valoarea mai mare dintre cele două;
+- fiecare **scanare** (deschidere într-un tab nou) a `/qr/` crește un contor `alx_qr_count`, păstrat în `localStorage` și într-un cookie (365 zile, `path=/qr/`); se ia valoarea mai mare dintre cele două;
 - **deschiderile 1–10 arată pagina**; **de la a 11-a**, pagina redirecționează imediat la `https://alexnatcons.md/`, fără să se mai vadă;
-- se numără orice deschidere a paginii, deci și o reîncărcare (reload) sau revenirea cu „Înapoi” după ce pagina a fost scoasă din memorie;
+- o **reîncărcare** sau revenirea în același tab **nu** se numără (se ține minte în `sessionStorage`); un tab nou se numără. Dacă telefonul reutilizează același tab pentru fiecare scanare, scanările nu se vor număra toate: limita devine mai îngăduitoare, niciodată mai strictă;
+- marcajul vechi `alx_qr_used` (prima versiune, cu blocare după prima deschidere) nu mai contează și se șterge singur;
 - butoanele de pe pagină (telefon, site, hartă) **nu** blochează nimic: contează doar numărul de deschideri;
 - **în mod privat/incognito, după ștergerea datelor de navigare, într-un alt browser sau pe un alt telefon, contorul pornește de la zero**;
 - dacă stocarea e blocată, pagina se afișează întotdeauna.

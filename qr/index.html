@@ -11,27 +11,37 @@
 <link rel="apple-touch-icon" href="/assets/favicon-512.png">
 <link rel="preload" as="image" href="/assets/qr/qr-design.webp" type="image/webp" fetchpriority="high">
 
-<!-- Limită de deschideri: rulează ÎNAINTE de afișare. Fiecare deschidere a /qr/ pe acest telefon/browser
-     crește un contor (localStorage + cookie, se ia valoarea mai mare). Deschiderile 1–10 arată pagina;
-     de la a 11-a, redirecționare imediată la prima pagină. Schimbă MAX pentru altă limită.
+<!-- Limită de deschideri: rulează ÎNAINTE de afișare. Fiecare SCANARE (deschidere într-un tab nou) pe acest
+     telefon/browser crește un contor (localStorage + cookie, se ia valoarea mai mare). O reîncărcare sau o
+     revenire în același tab NU se numără. Deschiderile 1–10 arată pagina; de la a 11-a, redirecționare
+     imediată la prima pagină. Schimbă MAX pentru altă limită.
      ?reset=1 șterge contorul (pentru teste) și nu se numără ca scanare. Totul e în try/catch
      (mod privat, stocare blocată: pagina se afișează normal). -->
 <script>
 (function () {
-  var KEY = 'alx_qr_count', MAX = 10, SITE = 'https://alexnatcons.md/';
+  var KEY = 'alx_qr_count', SEEN = 'alx_qr_seen', OLD = 'alx_qr_used', MAX = 10, SITE = 'https://alexnatcons.md/';
+  // marcajul vechi („o singură dată”) nu se mai folosește: se șterge
+  try { localStorage.removeItem(OLD); } catch (e) {}
+  try { document.cookie = OLD + '=; max-age=0; path=/qr/'; document.cookie = OLD + '=; max-age=0; path=/'; } catch (e) {}
   var reset = false;
   try { reset = /[?&]reset=1(?:&|$)/.test(location.search); } catch (e) {}
   if (reset) {
     try { localStorage.removeItem(KEY); } catch (e) {}
+    try { sessionStorage.removeItem(SEEN); } catch (e) {}
     try { document.cookie = KEY + '=; max-age=0; path=/qr/'; document.cookie = KEY + '=; max-age=0; path=/'; } catch (e) {}
     return;
   }
-  var a = 0, b = 0;
+  var a = 0, b = 0, seen = false;
   try { a = parseInt(localStorage.getItem(KEY), 10) || 0; } catch (e) {}
   try { var m = document.cookie.match(/(?:^|;\s*)alx_qr_count=(\d+)/); b = m ? parseInt(m[1], 10) || 0 : 0; } catch (e) {}
-  var n = Math.max(a, b) + 1;
-  try { localStorage.setItem(KEY, String(n)); } catch (e) {}
-  try { document.cookie = KEY + '=' + n + '; max-age=31536000; path=/qr/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {}
+  try { seen = sessionStorage.getItem(SEEN) === '1'; } catch (e) {}
+  var n = Math.max(a, b);
+  if (!seen) {                                   // deschidere nouă (scanare), nu reîncărcare în același tab
+    n += 1;
+    try { sessionStorage.setItem(SEEN, '1'); } catch (e) {}
+    try { localStorage.setItem(KEY, String(n)); } catch (e) {}
+    try { document.cookie = KEY + '=' + n + '; max-age=31536000; path=/qr/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {}
+  }
   if (n > MAX) {
     try { document.documentElement.style.visibility = 'hidden'; } catch (e) {}
     location.replace(SITE);

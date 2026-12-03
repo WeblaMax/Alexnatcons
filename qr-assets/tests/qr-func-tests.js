@@ -8,6 +8,7 @@ let pass=0,fail=0;const T=(n,ok,extra='')=>{ok?pass++:fail++;console.log((ok?'PA
 async function ctxNew(b,opts={}){const c=await b.newContext({viewport:{width:390,height:844},...opts});
  await c.route('https://alexnatcons.md/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<title>HOME</title><h1 id=home>home</h1>'}));
  await c.route('https://www.google.com/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<title>MAPS</title>'}));return c}
+const go=async(p,u)=>{try{await p.evaluate(()=>sessionStorage.clear())}catch(e){}return p.goto(u)};   // simulează un tab nou (o scanare)
 const frameShown=p=>p.evaluate(()=>!!document.getElementById('frame')&&document.getElementById('frame').getBoundingClientRect().width>0);
 (async()=>{const b=await chromium.launch();
 // ===== 1. limita de 10 deschideri pe telefon
@@ -15,27 +16,33 @@ const count=p=>p.evaluate(()=>parseInt(localStorage.getItem('alx_qr_count'),10)|
 {const c=await ctxNew(b);const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto(BASE+'?reset=1');T('1a. ?reset=1 afișează pagina și nu se numără ca scanare',await frameShown(p)&&(await count(p))===0);
  let allShown=true,counts=[];
- for(let i=1;i<=10;i++){await p.goto(BASE+Q);const ok=await frameShown(p);const n=await count(p);counts.push(n);if(!ok||n!==i)allShown=false}
+ for(let i=1;i<=10;i++){await go(p,BASE+Q);const ok=await frameShown(p);const n=await count(p);counts.push(n);if(!ok||n!==i)allShown=false}
  T('1b. scanările 1–10 afișează pagina (contor 1…10)',allShown,counts.join(','));
  const ck=(await c.cookies()).find(k=>k.name==='alx_qr_count');
  T('1c. cookie alx_qr_count=10, path=/qr/, ~365 zile',!!ck&&ck.value==='10'&&ck.path==='/qr/'&&Math.round((ck.expires-Date.now()/1000)/86400)>=364,ck?`val=${ck.value} path=${ck.path}`:'lipsă');
- const t0=Date.now();await p.goto(BASE+Q).catch(()=>{});await p.waitForURL('https://alexnatcons.md/').catch(()=>{});
+ const t0=Date.now();await go(p,BASE+Q).catch(()=>{});await p.waitForURL('https://alexnatcons.md/').catch(()=>{});
  T('1d. scanarea a 11-a → redirecționare imediată la https://alexnatcons.md/',p.url()==='https://alexnatcons.md/'&&!(await p.evaluate(()=>!!document.getElementById('frame'))),`${Date.now()-t0} ms`);
- await p.goto(BASE);await p.waitForURL('https://alexnatcons.md/').catch(()=>{});T('1e. a 12-a (și fără parametri utm) → tot site-ul',p.url()==='https://alexnatcons.md/');
- await p.goto(BASE+'?reset=1');T('1f. ?reset=1 → pagina se afișează din nou, contor 0',await frameShown(p)&&(await count(p))===0&&!(await c.cookies()).some(k=>k.name==='alx_qr_count'));
- await p.goto(BASE+Q);T('1g. după reset, scanările merg din nou (contor 1)',await frameShown(p)&&(await count(p))===1);
+ await go(p,BASE);await p.waitForURL('https://alexnatcons.md/').catch(()=>{});T('1e. a 12-a (și fără parametri utm) → tot site-ul',p.url()==='https://alexnatcons.md/');
+ await go(p,BASE+'?reset=1');T('1f. ?reset=1 → pagina se afișează din nou, contor 0',await frameShown(p)&&(await count(p))===0&&!(await c.cookies()).some(k=>k.name==='alx_qr_count'));
+ await go(p,BASE+Q);T('1g. după reset, scanările merg din nou (contor 1)',await frameShown(p)&&(await count(p))===1);
  T('1h. fără erori JS',errs.length===0,errs.join('|'));await c.close()}
 // 1i/1j: doar cookie sau doar localStorage păstrează contorul (se ia valoarea mai mare)
-{const c=await ctxNew(b);const p=await c.newPage();await p.goto(BASE+'?reset=1');for(let i=0;i<7;i++)await p.goto(BASE);
- await p.evaluate(()=>localStorage.clear());await p.goto(BASE);T('1i. localStorage șters, cookie rămâne → contorul continuă (8)',await frameShown(p)&&(await count(p))===8);
- await c.clearCookies();await p.goto(BASE);T('1j. cookie șters, localStorage rămâne → contorul continuă (9)',(await count(p))===9&&await frameShown(p));
- await p.goto(BASE);await p.goto(BASE).catch(()=>{});await p.waitForURL('https://alexnatcons.md/').catch(()=>{});T('1k. după a 10-a, următoarea duce la site',p.url()==='https://alexnatcons.md/');await c.close()}
+{const c=await ctxNew(b);const p=await c.newPage();await go(p,BASE+'?reset=1');for(let i=0;i<7;i++)await go(p,BASE);
+ await p.evaluate(()=>localStorage.clear());await go(p,BASE);T('1i. localStorage șters, cookie rămâne → contorul continuă (8)',await frameShown(p)&&(await count(p))===8);
+ await c.clearCookies();await go(p,BASE);T('1j. cookie șters, localStorage rămâne → contorul continuă (9)',(await count(p))===9&&await frameShown(p));
+ await go(p,BASE);await go(p,BASE).catch(()=>{});await p.waitForURL('https://alexnatcons.md/').catch(()=>{});T('1k. după a 10-a, următoarea duce la site',p.url()==='https://alexnatcons.md/');await c.close()}
 // 1l. butonul site și textul „alexnatcons.md” duc la prima pagină și NU blochează pagina
-{const c=await ctxNew(b);const p=await c.newPage();await p.goto(BASE+'?reset=1');
+{const c=await ctxNew(b);const p=await c.newPage();await go(p,BASE+'?reset=1');
  await p.click('.hs-site');await p.waitForURL('https://alexnatcons.md/');T('1l. „Vizitează site-ul” → https://alexnatcons.md/',p.url()==='https://alexnatcons.md/');
- await p.goto(BASE);T('1m. după click pe site, /qr/ se poate deschide din nou (nu se blochează)',await frameShown(p)&&(await count(p))===1);
+ await go(p,BASE);T('1m. după click pe site, /qr/ se poate deschide din nou (nu se blochează)',await frameShown(p)&&(await count(p))===1);
  await p.click('.hs-url');await p.waitForURL('https://alexnatcons.md/');T('1n. textul „alexnatcons.md” duce la site',p.url()==='https://alexnatcons.md/');
  await p.goBack();T('1o. „Înapoi” revine la pagina /qr/',p.url().includes('/qr/'),p.url());await c.close()}
+// 1p–1r: reîncărcarea nu se numără; marcajul vechi e ignorat
+{const c=await ctxNew(b);const p=await c.newPage();await p.goto(BASE+'?reset=1');await p.goto(BASE+Q);
+ T('1p. prima deschidere: contor 1',(await count(p))===1);await p.reload();await p.reload();T('1q. reîncărcările în același tab NU se numără (rămâne 1)',(await count(p))===1&&await frameShown(p));
+ const p2=await c.newPage();await p2.goto(BASE+Q);T('1r. un tab nou (altă scanare) se numără (2)',(await count(p2))===2);
+ await p2.evaluate(()=>{localStorage.setItem('alx_qr_used','1');document.cookie='alx_qr_used=1; path=/qr/'});const p3=await c.newPage();await p3.goto(BASE+Q);
+ T('1s. marcajul vechi alx_qr_used (din prima versiune) nu mai blochează pagina, e șters',await frameShown(p3)&&await p3.evaluate(()=>localStorage.getItem('alx_qr_used')===null)&&(await count(p3))===3);await c.close()}
 // ===== 2. telefon: NU pune marcajul, fereastră de jos
 {const c=await ctxNew(b);const p=await c.newPage();await p.goto(BASE+'?reset=1');
  const tel=await p.getAttribute('.hs-phone','href');T('2a. hotspot telefon: href exact tel:+37360621387 (fără spații)',tel==='tel:+37360621387',tel);
