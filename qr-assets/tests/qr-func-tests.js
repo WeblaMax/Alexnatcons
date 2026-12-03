@@ -3,7 +3,7 @@
 // „alexnatcons.md” și Google Maps sunt simulate local (nu se fac cereri reale).
 const {chromium}=require('playwright');
 const BASE='http://localhost:8150/qr/';const Q='?utm_source=flyer&utm_medium=print&utm_campaign=flyer';
-const MAPS='https://www.google.com/maps/search/?api=1&query=47.191351%2C27.832085';
+const MAPS='https://www.google.com/maps?cid=6761831400739297572';
 let pass=0,fail=0;const T=(n,ok,extra='')=>{ok?pass++:fail++;console.log((ok?'PASS ':'FAIL ')+n+(extra?'  — '+extra:''))};
 async function ctxNew(b,opts={}){const c=await b.newContext({viewport:{width:390,height:844},...opts});
  await c.route('https://alexnatcons.md/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<title>HOME</title><h1 id=home>home</h1>'}));
@@ -59,11 +59,11 @@ const count=p=>p.evaluate(()=>parseInt(localStorage.getItem('alx_qr_count'),10)|
 // ===== 3. omul de zăpadă → Google Maps
 {const c=await ctxNew(b);const p=await c.newPage();await p.goto(BASE+'?reset=1');
  const hrefs=await p.evaluate(()=>[...document.querySelectorAll('.hs-snow,.bubble')].map(a=>a.getAttribute('href')));
- T('3a. link Maps cu coordonatele corecte (47.191351, 27.832085)',hrefs.every(h=>h===MAPS),hrefs[0]);
+ T('3a. link Maps = fișa firmei (cid=5dd6d9d55025d924 din linkul Google al firmei)',hrefs.every(h=>h===MAPS),hrefs[0]);
  // click pe cap, pe vestă, pe sania de zăpadă = „orice parte” a omului de zăpadă
  let okAll=true;for(const [fx,fy] of [[.5,.12],[.5,.5],[.75,.85],[.2,.5]]){await p.goto(BASE+'?reset=1');const r=await p.locator('.hs-snow').boundingBox();
   await Promise.all([p.waitForURL(u=>u.href.startsWith('https://www.google.com/maps')),p.mouse.click(r.x+r.width*fx,r.y+r.height*fy)]).catch(()=>{okAll=false});}
- T('3b. apăsare pe orice parte (cap, burtă, lopată, braț) deschide harta, în același tab',okAll&&p.url().startsWith('https://www.google.com/maps/search/'),p.url());
+ T('3b. apăsare pe orice parte (cap, burtă, lopată, braț) deschide harta, în același tab',okAll&&p.url().startsWith('https://www.google.com/maps?cid='),p.url());
  await p.goto(BASE);T('3c. după hartă, pagina se poate deschide din nou',await frameShown(p));
  await p.goto(BASE+'?reset=1');await Promise.all([p.waitForURL(u=>u.href.startsWith('https://www.google.com/maps')),p.click('.bubble')]);T('3d. balonul „Vezi pe hartă” deschide și el harta',true);await c.close()}
 // ===== 4. vCard

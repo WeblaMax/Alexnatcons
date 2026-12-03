@@ -44,7 +44,7 @@ Dacă se schimbă linkul sau culoarea, editează constantele de la începutul `g
    (fișierul `qr/alexnatconstruct.vcf`, contact „Alexnatconstruct”). Un browser nu poate salva singur un contact:
    se deschide aplicația de contacte cu datele completate, iar omul apasă doar „Salvează”. Fără JavaScript, zona rămâne un link simplu `tel:`.
 2. **Vizitează site-ul** (și textul „alexnatcons.md”) → `https://alexnatcons.md/` (link normal; „Înapoi” revine la `/qr/`).
-3. **Omul de zăpadă** (și balonul „📍 Vezi pe hartă”) → Google Maps, în același tab, coordonate `47.191351, 27.832085`.
+3. **Omul de zăpadă** (și balonul „📍 Vezi pe hartă”) → fișa firmei „Alexnatcons SRL” din Google Maps (str. Burebista 20, Ungheni), în același tab. Link: `https://www.google.com/maps?cid=6761831400739297572` (identificatorul `cid` vine din linkul Google al firmei: `0x5dd6d9d55025d924`).
    Pinul Google Maps de pe cască e intenționat.
 
 ## Limita de 10 deschideri — pe telefon/browser, NU globală
